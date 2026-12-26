@@ -105,12 +105,34 @@ Además, hay varios servidores a la vez. Si cada uno guardara sus propios datos,
 
 Por eso los datos se guardan fuera de los servidores:
 
-- **RDS** guarda la base de datos de: clientes, facturas, productos y usuarios.
+- **RDS** guarda la base de datos: clientes, facturas, productos y usuarios.
 - **EFS** guarda los archivos adjuntos y las sesiones, para que el usuario pueda seguir conectado aunque le atienda otro servidor.
 
 De esta forma los servidores se pueden sustituir sin perder información.
 
 ### 1.8 Estimación de costes
+
+He calculado el coste con AWS Pricing Calculator para la región us-east-1, con todo encendido las 24 horas y pago bajo demanda.
+
+| Servicio | Configuración | Coste mensual |
+|---|---|---|
+| EC2 (Odoo) | 2 t3.small con 20 GB de disco cada una | 33,57 USD |
+| EC2 (bastion) | 1 t3.micro con 8 GB de disco | 8,23 USD |
+| RDS PostgreSQL | db.t3.micro Multi-AZ con 20 GB | 30,88 USD |
+| EFS | 5 GB de almacenamiento estándar | 1,95 USD |
+| VPC | 1 NAT Gateway y 4 IP públicas | 47,90 USD |
+| Balanceador | 1 Application Load Balancer | 16,72 USD |
+| **Total** | | **139,25 USD al mes (1.671 USD al año)** |
+
+[Ver la estimación en AWS Pricing Calculator](https://calculator.aws/#/estimate)
+
+![Estimación de costes](img/estimacion_costes.png)
+
+El mayor gasto es la red: el NAT Gateway y las IP públicas suponen un 34 % del total. El precio no incluye impuestos y puede subir si el Auto Scaling Group añade servidores.
+
+**Nota:** la calculadora me obliga a rellenar el NAT Gateway regional. Lo he puesto con 0 GB, así que no suma coste.
+
+**Cómo se podría ahorrar:** con un compromiso de uso de 1 o 3 años (Savings Plans) o apagando el bastion cuando no se use.
 
 ## Fase 2. Red y seguridad
 ## Fase 3. Datos y primera instancia
