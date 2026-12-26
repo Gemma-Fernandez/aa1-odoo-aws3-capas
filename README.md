@@ -124,9 +124,9 @@ He calculado el coste con AWS Pricing Calculator para la región us-east-1, con 
 | Balanceador | 1 Application Load Balancer | 16,72 USD |
 | **Total** | | **139,25 USD al mes (1.671 USD al año)** |
 
-[Ver la estimación en AWS Pricing Calculator](https://calculator.aws/#/estimate)
+[Ver la estimación en AWS Pricing Calculator](https://calculator.aws/#/estimate?id=9135ebbcd1c5b13e681c130209db22697212c563)
 
-![Estimación de costes](img/estimacion_costes.png)
+![Estimación de costes](img/estimacion-costes.png)
 
 El mayor gasto es la red: el NAT Gateway y las IP públicas suponen un 34 % del total. El precio no incluye impuestos y puede subir si el Auto Scaling Group añade servidores.
 
