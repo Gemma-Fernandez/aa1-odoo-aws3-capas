@@ -56,6 +56,14 @@ Ahora mismo la empresa tiene Odoo en un único servidor (monolito). Si ese servi
 - **Amazon RDS Multi-AZ:** base de datos PostgreSQL gestionada por AWS. Tiene una copia sincronizada en otra zona, que toma el control si falla la principal.
   
 ### 1.4 Diagrama propio
+![Diagrama de la arquitectura](img/diagrama_odoo_GemmaFernandez.png)
+
+- **Azul:** recorrido de los usuarios hasta Odoo, siempre a través del balanceador.
+- **Naranja:** acceso de administración por SSH, a través del bastion.
+- **Verde:** archivos compartidos en EFS.
+- **Morado:** consultas a la base de datos y réplica en la otra zona.
+- **Gris discontinuo:** salida a Internet de los servidores privados por el NAT Gateway.
+- 
 ### 1.5 Plan de direccionamiento
 ### 1.6 Grupos de seguridad
 ### 1.7 Por qué Odoo necesita EFS y RDS
