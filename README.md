@@ -63,10 +63,53 @@ Ahora mismo la empresa tiene Odoo en un único servidor (monolito). Si ese servi
 - **Verde:** archivos compartidos en EFS.
 - **Morado:** consultas a la base de datos y réplica en la otra zona.
 - **Gris discontinuo:** salida a Internet de los servidores privados por el NAT Gateway.
-- 
+
 ### 1.5 Plan de direccionamiento
+La VPC usa el rango 10.100.0.0/16 y se divide en seis subredes /24, tres en cada zona de disponibilidad.
+
+| Subred | CIDR | AZ | Tipo | Tabla de rutas | Recursos |
+|---|---|---|---|---|---|
+| odoo-public-a | 10.100.1.0/24 | us-east-1a | Pública | odoo-rt-public | ALB, NAT Gateway, bastion |
+| odoo-public-b | 10.100.2.0/24 | us-east-1b | Pública | odoo-rt-public | ALB |
+| odoo-app-a | 10.100.3.0/24 | us-east-1a | Privada (aplicación) | odoo-rt-app | EC2 Odoo, montaje EFS |
+| odoo-app-b | 10.100.4.0/24 | us-east-1b | Privada (aplicación) | odoo-rt-app | EC2 Odoo, montaje EFS |
+| odoo-data-a | 10.100.5.0/24 | us-east-1a | Privada (datos) | odoo-rt-data | RDS principal |
+| odoo-data-b | 10.100.6.0/24 | us-east-1b | Privada (datos) | odoo-rt-data | RDS standby |
+
+**Tablas de rutas**
+
+| Tabla | Ruta local | Ruta 0.0.0.0/0 |
+|---|---|---|
+| odoo-rt-public | 10.100.0.0/16 | Internet Gateway (odoo-igw) |
+| odoo-rt-app | 10.100.0.0/16 | NAT Gateway (odoo-nat) |
+| odoo-rt-data | 10.100.0.0/16 | No tiene: sin salida a Internet |
+
+La ruta local permite que las subredes se comuniquen entre ellas. La ruta 0.0.0.0/0 indica por dónde sale el resto del tráfico.
+
 ### 1.6 Grupos de seguridad
+| Grupo | Se asocia a | Entrada | Origen | Justificación |
+|---|---|---|---|---|
+| SG-ALB | Balanceador | HTTP 80 | 0.0.0.0/0 | Los usuarios entran desde cualquier lugar de Internet |
+| SG-Bastion | Bastion | SSH 22 | Mi IP | Solo yo puedo administrar los servidores |
+| SG-EC2 | Instancias Odoo | HTTP 80 | SG-ALB | Solo se llega a Odoo pasando por el balanceador |
+| SG-EC2 | Instancias Odoo | SSH 22 | SG-Bastion | Solo se administra pasando por el bastion |
+| SG-EFS | Puntos de montaje de EFS | NFS 2049 | SG-EC2 | Solo los servidores de Odoo usan los archivos |
+| SG-Postgres | RDS | PostgreSQL 5432 | SG-EC2 | Solo Odoo consulta la base de datos |
+
+Los grupos están encadenados: el origen de una regla es otro grupo de seguridad y no una IP. Así las reglas siguen funcionando aunque el ASG cree servidores con IP nuevas.
+
 ### 1.7 Por qué Odoo necesita EFS y RDS
+El Auto Scaling Group puede eliminar un servidor si falla o si baja la carga. Al eliminarlo, se pierde lo que haya en su disco y en el contenedor. Si los datos de la empresa estuvieran ahí, esta perdería sus facturas.
+
+Además, hay varios servidores a la vez. Si cada uno guardara sus propios datos, un archivo subido en uno no aparecería en los demás.
+
+Por eso los datos se guardan fuera de los servidores:
+
+- **RDS** guarda la base de datos de: clientes, facturas, productos y usuarios.
+- **EFS** guarda los archivos adjuntos y las sesiones, para que el usuario pueda seguir conectado aunque le atienda otro servidor.
+
+De esta forma los servidores se pueden sustituir sin perder información.
+
 ### 1.8 Estimación de costes
 
 ## Fase 2. Red y seguridad
