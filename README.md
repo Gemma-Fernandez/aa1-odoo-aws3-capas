@@ -8,6 +8,7 @@ Una arquitectura de 3 capas divide una aplicación en tres partes, y cada una ti
 - **Capa de presentación:** es la única accesible desde Internet. En este proyecto la forma el balanceador de carga (ALB), que recibe a los usuarios y reparte las peticiones.
 - **Capa de aplicación:** es donde se ejecuta Odoo, en servidores EC2 con Docker. Está en subredes privadas, así que no se puede entrar directamente desde Internet.
 - **Capa de datos:** guarda la base de datos PostgreSQL en Amazon RDS. Es privada y solo acepta conexiones de los servidores de Odoo.
+
 Cada capa solo se comunica con la siguiente: el usuario llega al balanceador, el balanceador a Odoo y Odoo a la base de datos.
 
 ### 1.2 Comparación con monolito y 2 capas
@@ -25,7 +26,7 @@ Ahora mismo la empresa tiene Odoo en un único servidor (monolito). Si ese servi
 
 **Inconvenientes:** cuesta más dinero, hay más elementos que configurar y es más complicado encontrar el origen de un fallo.
 
-**Conclusión:** para una prueba o una empresa muy pequeña bastaría con un monolito. En este caso merece la pena las 3 capas, porque cada parada impide facturar.
+**Conclusión:** para una prueba o una empresa muy pequeña bastaría con un monolito. En este caso merecen la pena las 3 capas, porque cada parada impide facturar.
 
 ### 1.3 Elementos del esquema
 **Red**
@@ -52,8 +53,8 @@ Ahora mismo la empresa tiene Odoo en un único servidor (monolito). Si ese servi
 **Datos**
 
 - **Amazon EFS:** carpeta compartida por todos los servidores de Odoo. Guarda los archivos adjuntos y las sesiones.
-- **Amazon RDS Multi-AZ:** base de datos PostgreSQL gestionada por AWS. Tiene una copia sincronizada, que toma el control si falla la principal.
-- 
+- **Amazon RDS Multi-AZ:** base de datos PostgreSQL gestionada por AWS. Tiene una copia sincronizada en otra zona, que toma el control si falla la principal.
+  
 ### 1.4 Diagrama propio
 ### 1.5 Plan de direccionamiento
 ### 1.6 Grupos de seguridad
