@@ -1,6 +1,7 @@
 # AA1 - Odoo 19 en AWS con arquitectura de 3 capas
 
 **Autor:** Gemma Fernández · **Ciclo:** 2º DAM
+
 **Repositorio:** https://github.com/Gemma-Fernandez/aa1-odoo-aws3-capas
 
 ## Fase 1. Análisis y diseño
