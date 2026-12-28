@@ -179,5 +179,24 @@ He creado los cinco grupos encadenados entre sí. Solo he configurado las reglas
 
 ![SG-Postgres](img/fase2-sg-postgres.png)
 
+### 2.5 NAT Gateway
+He creado `odoo-nat` en la subred pública de la zona A, con una IP elástica. Así los servidores privados pueden descargar Docker y Odoo sin ser accesibles desde Internet.
+
+![NAT Gateway](img/fase2-nat.png)
+
+En `odoo-rt-app` he añadido la ruta 0.0.0.0/0 hacia el NAT Gateway. La tabla `odoo-rt-data` se queda solo con la ruta local, sin salida a Internet.
+
+![Rutas de la tabla de aplicación](img/fase2-rt-app.png)
+
+### 2.6 Bastion
+He lanzado `odoo-bastion`, una t3.micro con Amazon Linux 2023, en `odoo-public-a` y con el grupo SG-Bastion. Me conecto por SSH con la clave del laboratorio.
+
+![Conexión SSH al bastion](img/fase2-ssh-bastion.png)
+
+### 2.7 Mapa de recursos
+El mapa muestra las seis subredes, sus tablas de rutas y las dos salidas: el Internet Gateway y el NAT Gateway.
+
+![Mapa de recursos](img/fase2-mapa-recursos.png)
+
 ## Fase 3. Datos y primera instancia
 ## Fase 4. Presentación, Auto Scaling y pruebas
