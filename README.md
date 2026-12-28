@@ -1,6 +1,7 @@
 # AA1 - Odoo 19 en AWS con arquitectura de 3 capas
 
 **Autor:** Gemma Fernández · **Ciclo:** 2º DAM
+**Repositorio:** https://github.com/Gemma-Fernandez/aa1-odoo-aws3-capas
 
 ## Fase 1. Análisis y diseño
 ### 1.1 Qué es una arquitectura de 3 capas
@@ -135,5 +136,47 @@ El mayor gasto es la red: el NAT Gateway y las IP públicas suponen un 34 % del 
 **Cómo se podría ahorrar:** con un compromiso de uso de 1 o 3 años (Savings Plans) o apagando el bastion cuando no se use.
 
 ## Fase 2. Red y seguridad
+### 2.1 VPC
+He creado la VPC `odoo-vpc` con el rango 10.100.0.0/16 en la región us-east-1. También he activado los nombres de host y la resolución de DNS, porque hacen falta para montar EFS por su nombre.
+
+![VPC](img/fase2-vpc.png)
+
+### 2.2 Subredes
+He creado las seis subredes del plan de direccionamiento, tres en cada zona. Solo las dos públicas asignan una IP pública automáticamente.
+
+![Subredes](img/fase2-subredes.png)
+
+### 2.3 Internet Gateway y tablas de rutas
+He creado `odoo-igw` y lo he conectado a la VPC. Después he creado tres tablas de rutas y he asociado dos subredes a cada una.
+
+![Tablas de rutas](img/fase2-tablas-rutas.png)
+
+La tabla `odoo-rt-public` envía el tráfico 0.0.0.0/0 al Internet Gateway. Esa ruta es la que hace que sus subredes sean públicas.
+
+![Rutas de la tabla pública](img/fase2-rt-public.png)
+
+### 2.4 Grupos de seguridad
+He creado los cinco grupos encadenados entre sí. Solo he configurado las reglas de entrada, porque los grupos de seguridad tienen estado: si una petición puede entrar, su respuesta puede salir.
+
+**SG-ALB:** acepta HTTP desde Internet.
+
+![SG-ALB](img/fase2-sg-alb.png)
+
+**SG-Bastion:** acepta SSH solo desde mi IP, que he tapado en la captura.
+
+![SG-Bastion](img/fase2-sg-bastion.png)
+
+**SG-EC2:** acepta HTTP desde el balanceador y SSH desde el bastion.
+
+![SG-EC2](img/fase2-sg-ec2.png)
+
+**SG-EFS:** acepta NFS solo desde los servidores de Odoo.
+
+![SG-EFS](img/fase2-sg-efs.png)
+
+**SG-Postgres:** acepta PostgreSQL solo desde los servidores de Odoo.
+
+![SG-Postgres](img/fase2-sg-postgres.png)
+
 ## Fase 3. Datos y primera instancia
 ## Fase 4. Presentación, Auto Scaling y pruebas
