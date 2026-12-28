@@ -149,7 +149,7 @@ He creado las seis subredes del plan de direccionamiento, tres en cada zona. Sol
 ### 2.3 Internet Gateway y tablas de rutas
 He creado `odoo-igw` y lo he conectado a la VPC. Después he creado tres tablas de rutas y he asociado dos subredes a cada una.
 
-![Tablas de rutas](img/fase2-tablas-rutas.png)
+![Tablas de rutas](img/fase2-tabla-rutas.png)
 
 La tabla `odoo-rt-public` envía el tráfico 0.0.0.0/0 al Internet Gateway. Esa ruta es la que hace que sus subredes sean públicas.
 
