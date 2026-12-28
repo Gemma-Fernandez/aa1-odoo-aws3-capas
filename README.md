@@ -156,7 +156,7 @@ La tabla `odoo-rt-public` envía el tráfico 0.0.0.0/0 al Internet Gateway. Esa 
 ![Rutas de la tabla pública](img/fase2-rt-public.png)
 
 ### 2.4 Grupos de seguridad
-He creado los cinco grupos encadenados entre sí. Solo he configurado las reglas de entrada, porque los grupos de seguridad tienen estado: si una petición puede entrar, su respuesta puede salir.
+He creado los cinco grupos encadenados entre sí. Solo he configurado las reglas de entrada, porque los grupos de seguridad tienen estado: si una petición puede entrar, su respuesta puede salir. Durante la ejecución escribí mal un grupo y tuve que copiarlo y borrar el otro porque el nombre no se puede editar.
 
 **SG-ALB:** acepta HTTP desde Internet.
 
